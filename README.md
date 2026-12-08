@@ -24,7 +24,7 @@ npm run build    # production build in dist/
 
 ## Development timeline
 
-The whole scene was implemented in a single session by an AI agent. Active time per stage (MSK, Dec 8, 2026):
+The whole scene was implemented in a single session by an AI agent. Active time per stage:
 
 | Stage | Interval | Active time |
 |---|---|---|
