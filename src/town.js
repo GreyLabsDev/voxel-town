@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { VoxelBuilder } from './voxel.js';
 
-export const GRID = 6;          // 6x6 кварталов
-export const BLOCK = 18;        // размер квартала
-export const ROAD = 8;          // ширина дороги
+export const GRID = 6;          // 6x6 blocks
+export const BLOCK = 18;        // block size
+export const ROAD = 8;          // road width
 export const CELL = BLOCK + ROAD;
 export const TOTAL = GRID * CELL + ROAD;
 export const FLOOR_H = 3;
@@ -22,11 +22,11 @@ function blockCenter(i) {
 export { blockCenter };
 
 function addHouse(b, wb, cx, cz, rng, obstacles) {
-  const floors = 5 + Math.floor(rng() * 8); // 5..12 этажей
+  const floors = 5 + Math.floor(rng() * 8); // 5..12 floors
   const w = 10 + Math.floor(rng() * 3) * 2;
   const d = 10 + Math.floor(rng() * 3) * 2;
   const h = floors * FLOOR_H;
-  // у каждого дома своя доля горящих окон ночью
+  // each house has its own share of lit windows at night
   const litRatio = 0.35 + rng() * 0.45;
   obstacles.push({ minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2 });
   const wall = WALL_COLORS[Math.floor(rng() * WALL_COLORS.length)];
@@ -34,13 +34,13 @@ function addHouse(b, wb, cx, cz, rng, obstacles) {
 
   b.add(cx, h / 2 + SIDEWALK_TOP, cz, w, h, d, wall);
 
-  // окна на всех четырёх фасадах — каждое окно со своей случайностью
+  // windows on all four facades — each window is randomized
   for (let f = 0; f < floors; f++) {
     const y = f * FLOOR_H + FLOOR_H * 0.6 + SIDEWALK_TOP;
     const pickWin = () => {
       const lit = rng() < 0.22;
       const color = lit ? WINDOW_LIT : WINDOW_DARK[Math.floor(rng() * WINDOW_DARK.length)];
-      // жёлтые «дневные» окна горят всегда, остальные — с вероятностью litRatio
+      // yellow 'day' windows always glow, the rest with probability litRatio
       const glow = lit || rng() < litRatio ? 1 : 0;
       return { color, glow };
     };
@@ -58,14 +58,14 @@ function addHouse(b, wb, cx, cz, rng, obstacles) {
     }
   }
 
-  // входная дверь
+  // front door
   b.add(cx, 1.2 + SIDEWALK_TOP, cz + d / 2 + 0.2, 2.2, 2.4, 0.35, 0x4a3325);
 
-  // крыша + техкомната
+  // roof + rooftop room
   b.add(cx, h + SIDEWALK_TOP + 0.3, cz, w + 0.8, 0.6, d + 0.8, roof);
   b.add(cx + w / 4, h + SIDEWALK_TOP + 1.5, cz - d / 4, 3, 1.8, 3, roof);
   if (rng() < 0.5) {
-    b.add(cx - w / 3, h + SIDEWALK_TOP + 2.5, cz + d / 3, 0.3, 4, 0.3, 0x777777); // антенна
+    b.add(cx - w / 3, h + SIDEWALK_TOP + 2.5, cz + d / 3, 0.3, 4, 0.3, 0x777777); // antenna
   }
 }
 
@@ -78,14 +78,14 @@ function addTree(b, x, z, rng, baseY = SIDEWALK_TOP) {
 
 function addPark(b, cx, cz, rng) {
   b.add(cx, SIDEWALK_TOP + 0.15, cz, BLOCK, 0.3, BLOCK, 0x5f9e4d);
-  // дорожки крест-накрест
+  // cross paths
   b.add(cx, SIDEWALK_TOP + 0.33, cz, 2.5, 0.06, BLOCK, 0xc9b98a);
   b.add(cx, SIDEWALK_TOP + 0.33, cz, BLOCK, 0.06, 2.5, 0xc9b98a);
-  // пруд
+  // pond
   if (rng() < 0.6) {
     b.add(cx + 4.5, SIDEWALK_TOP + 0.34, cz + 4.5, 5.5, 0.08, 4.5, 0x4f83c2);
   }
-  // деревья
+  // trees
   const n = 4 + Math.floor(rng() * 4);
   for (let k = 0; k < n; k++) {
     const x = cx + (rng() - 0.5) * (BLOCK - 4);
@@ -93,13 +93,13 @@ function addPark(b, cx, cz, rng) {
     if (Math.abs(x - cx) < 2 && Math.abs(z - cz) < 2) continue;
     addTree(b, x, z, rng, SIDEWALK_TOP + 0.3);
   }
-  // скамейки у дорожек
+  // benches by the paths
   b.add(cx + 2.2, SIDEWALK_TOP + 0.7, cz - 3, 0.6, 0.5, 2, 0x8a6a45);
   b.add(cx - 2.2, SIDEWALK_TOP + 0.7, cz + 3, 0.6, 0.5, 2, 0x8a6a45);
 }
 
 function addRoads(b) {
-  // горизонтальные полосы — на всю длину
+  // horizontal strips — full length
   for (let j = 0; j <= GRID; j++) {
     const zc = -TOTAL / 2 + ROAD / 2 + j * CELL;
     b.add(0, 0.1, zc, TOTAL, 0.2, ROAD, 0x3d3f45);
@@ -107,7 +107,7 @@ function addRoads(b) {
       b.add(x, 0.23, zc, 2.5, 0.06, 0.3, 0xe8e6da);
     }
   }
-  // вертикальные — только между перекрёстками (без пересечений плоскостей)
+  // vertical strips — only between intersections (no plane overlaps)
   for (let i = 0; i <= GRID; i++) {
     const xc = -TOTAL / 2 + ROAD / 2 + i * CELL;
     for (let j = 0; j < GRID; j++) {
@@ -122,9 +122,9 @@ function addRoads(b) {
 
 export function buildTown(scene, rng) {
   const b = new VoxelBuilder();
-  const obstacles = []; // габариты домов для коллизий в режиме ходьбы
-  // окна — отдельный меш: ночью включаем у материала emissive,
-  // а атрибут aGlow решает, горит ли конкретное окно
+  const obstacles = []; // house footprints for walk-mode collisions
+  // windows are a separate mesh: night glow via material emissive,
+  // and the aGlow attribute decides whether a given window glows
   const wb = new VoxelBuilder();
   const windowMaterial = new THREE.MeshLambertMaterial({
     color: 0xffffff, emissive: 0xffc46b, emissiveIntensity: 0,
@@ -138,25 +138,25 @@ export function buildTown(scene, rng) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vGlow;');
   };
 
-  // земля
+  // ground
   b.add(0, -0.25, 0, TOTAL + 160, 0.5, TOTAL + 160, 0x6fa15a);
   addRoads(b);
 
-  const paths = [];   // маршруты для людей (прямоугольники вдоль тротуаров)
-  const lightSpots = []; // места для светофоров
+  const paths = [];   // people routes (rectangles along sidewalks)
+  const lightSpots = []; // traffic light spots
 
   for (let i = 0; i < GRID; i++) {
     for (let j = 0; j < GRID; j++) {
       const cx = blockCenter(i);
       const cz = blockCenter(j);
-      // тротуарное основание квартала
+      // block sidewalk base
       b.add(cx, SIDEWALK_TOP / 2, cz, BLOCK + 2, SIDEWALK_TOP, BLOCK + 2, 0x9a9a94);
 
       if (rng() < 0.16) {
         addPark(b, cx, cz, rng);
       } else {
         addHouse(b, wb, cx, cz, rng, obstacles);
-        // пара деревьев у квартала
+        // a couple of trees by the block
         if (rng() < 0.7) addTree(b, cx + BLOCK / 2 - 1, cz + BLOCK / 2 - 1, rng);
         if (rng() < 0.5) addTree(b, cx - BLOCK / 2 + 1, cz - BLOCK / 2 + 1, rng);
       }
@@ -164,7 +164,7 @@ export function buildTown(scene, rng) {
     }
   }
 
-  // светофоры на части перекрёстков
+  // traffic lights at some intersections
   for (let i = 0; i <= GRID; i++) {
     for (let j = 0; j <= GRID; j++) {
       if ((i + j) % 2 === 0 && rng() < 0.7) {

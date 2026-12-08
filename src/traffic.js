@@ -33,7 +33,7 @@ function makeCar(rng, headMat, tailMat) {
   return g;
 }
 
-// Автомобильный трафик: прямые маршруты по полосам дорог, обе оси
+// Car traffic: straight routes along road lanes, both axes
 export function createTraffic(scene, rng) {
   const headMat = new THREE.MeshLambertMaterial({ color: 0x999999, emissive: 0xfff2c0, emissiveIntensity: 0 });
   const tailMat = new THREE.MeshLambertMaterial({ color: 0x999999, emissive: 0xff3b30, emissiveIntensity: 0 });
@@ -44,7 +44,7 @@ export function createTraffic(scene, rng) {
     const idx = Math.floor(rng() * (GRID + 1));
     const dir = rng() < 0.5 ? 1 : -1;
     const center = -TOTAL / 2 + ROAD / 2 + idx * CELL;
-    // правостороннее движение: полоса зависит от направления
+    // right-hand traffic: lane depends on direction
     const lane = horizontal ? center + (ROAD / 4) * dir : center - (ROAD / 4) * dir;
     const mesh = makeCar(rng, headMat, tailMat);
     scene.add(mesh);

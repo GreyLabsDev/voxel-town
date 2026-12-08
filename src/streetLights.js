@@ -3,9 +3,9 @@ import { VoxelBuilder } from './voxel.js';
 import { BLOCK, CELL, GRID, ROAD, TOTAL, SIDEWALK_TOP, blockCenter } from './town.js';
 
 const POLE_H = 4.5;
-const LIGHT_BASE = 160; // яркость фонаря ночью (канделы)
+const LIGHT_BASE = 160; // street lamp brightness at night (candela)
 
-// Фонари вдоль тротуаров + динамические PointLight на перекрёстках
+// Lamps along sidewalks + dynamic PointLights at intersections
 export function createStreetLights(scene, rng) {
   const poles = new VoxelBuilder();
   const glow = new VoxelBuilder();
@@ -19,7 +19,7 @@ export function createStreetLights(scene, rng) {
       const cx = blockCenter(i);
       const cz = blockCenter(j);
       for (const [dx, dz] of edges) {
-        if (rng() < 0.35) continue; // не все рёбра — чтобы не было строгой сетки
+        if (rng() < 0.35) continue; // skip some edges so the layout is not a strict grid
         const x = cx + dx * (BLOCK / 2 + 0.7);
         const z = cz + dz * (BLOCK / 2 + 0.7);
         poles.add(x, SIDEWALK_TOP + POLE_H / 2, z, 0.25, POLE_H, 0.25, 0x2f3236);
@@ -31,7 +31,7 @@ export function createStreetLights(scene, rng) {
   scene.add(poles.build());
   scene.add(glow.build(glowMat));
 
-  // точечные источники над перекрёстками (ограниченное количество)
+  // point lights above intersections (limited count)
   const lights = [];
   for (let i = 1; i <= GRID; i += 2) {
     for (let j = 1; j <= GRID; j += 2) {

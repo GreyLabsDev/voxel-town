@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const PERIOD = 12; // полный цикл светофора, сек
+const PERIOD = 12; // full traffic light cycle, seconds
 const GREEN_END = 6;
 const YELLOW_END = 7;
 

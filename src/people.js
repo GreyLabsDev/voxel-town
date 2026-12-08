@@ -34,7 +34,7 @@ function makePerson(rng) {
   return g;
 }
 
-// точка и направление движения по периметру прямоугольного маршрута
+// point and direction of movement along the rectangle perimeter
 function rectPoint(hw, hh, s) {
   const a = 2 * hw, b = 2 * hh, P = 2 * (a + b);
   s = ((s % P) + P) % P;

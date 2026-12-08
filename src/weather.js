@@ -5,7 +5,7 @@ const AREA = TOTAL + 80;
 const HEIGHT = 130;
 
 export function createWeather(scene, rng) {
-  // --- снег ---
+  // --- snow ---
   const SNOW_COUNT = 2500;
   const snowPos = new Float32Array(SNOW_COUNT * 3);
   const snowSpeed = new Float32Array(SNOW_COUNT);
@@ -26,7 +26,7 @@ export function createWeather(scene, rng) {
   snowPoints.frustumCulled = false;
   scene.add(snowPoints);
 
-  // --- дождь (вертикальные отрезки) ---
+  // --- rain (vertical segments) ---
   const RAIN_COUNT = 1400;
   const rainPos = new Float32Array(RAIN_COUNT * 6);
   const rainSpeed = new Float32Array(RAIN_COUNT);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-// Детерминированный ГПСЧ (mulberry32) — городок воспроизводим при сборке.
+// Deterministic RNG (mulberry32) — the town is reproducible.
 export function createRng(seed) {
   let a = seed >>> 0;
   return function () {
@@ -11,7 +11,7 @@ export function createRng(seed) {
   };
 }
 
-//收集 кубов -> один InstancedMesh на всю статику города.
+// Collect cubes -> a single InstancedMesh for all static town geometry.
 export class VoxelBuilder {
   constructor() {
     this.items = [];
@@ -41,7 +41,7 @@ export class VoxelBuilder {
     mesh.receiveShadow = true;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    // пер-инстансный атрибут свечения (для окон)
+    // per-instance glow attribute (for windows)
     if (this.items.some((it) => it.glow >= 0)) {
       const arr = new Float32Array(this.items.length);
       this.items.forEach((it, i) => { arr[i] = it.glow < 0 ? 0 : it.glow; });

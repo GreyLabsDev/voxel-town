@@ -42,6 +42,19 @@ The whole scene was implemented in a single session by an AI agent. Active time 
 
 **Total active time: ~29 min**, of which ~6 min is waiting for `npm run build` runs (excluded per request). Pure coding + verification: **~20 min**.
 
+## Performance (local inference, measured during the build session)
+
+| Metric | Value |
+|---|---|
+| Model requests | 115 |
+| Total tokens processed | 6 071 787 |
+| — cache read (prompt cache hits) | 5 969 240 (98%) |
+| — new prompt tokens (prefill) | 32 511 |
+| — generated tokens (incl. thinking) | 70 036 |
+| Average generation speed | ~60 tok/s (~56 tok/s end-to-end) |
+| Prefill speed (uncached tokens) | ~450 tok/s |
+| Effective prompt processing (with cache) | ~83 500 tok/s |
+
 ## Built with
 
 - **Agent environment:** [pi.dev](https://pi.dev) (pi coding agent harness)

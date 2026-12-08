@@ -16,7 +16,7 @@ import { createWalkMode } from './walkMode.js';
 import { createRng } from './voxel.js';
 
 const SKY = 0x87b5e5;
-const DAY_LENGTH = 60; // секунд на полный цикл день/ночь
+const DAY_LENGTH = 60; // seconds per full day/night cycle
 const SUN_RADIUS = TOTAL * 1.2;
 
 const SKY_DAY = new THREE.Color(0x87b5e5);
@@ -37,7 +37,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
-// освещение
+// lighting
 const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x6f8f5a, 0.9);
 scene.add(hemi);
 
@@ -52,11 +52,11 @@ sun.shadow.camera.far = SUN_RADIUS * 4;
 sun.shadow.bias = -0.0005;
 scene.add(sun);
 
-// луна — холодный свет без теней, включается ночью
+// moon — cold shadowless light, on at night
 const moon = new THREE.DirectionalLight(0x8aa8ff, 0);
 scene.add(moon);
 
-// город
+// town
 const rng = createRng(20240607);
 const { paths, lightSpots, windowMaterial, obstacles } = buildTown(scene, rng);
 const people = createPeople(scene, paths, rng, 40);
@@ -65,13 +65,13 @@ const weather = createWeather(scene, rng);
 const streetLights = createStreetLights(scene, rng);
 const traffic = createTraffic(scene, rng);
 
-// режим ходьбы
+// walk mode
 const savedOrbitPos = new THREE.Vector3();
 const hint = document.getElementById('hint');
 const walkBtn = document.getElementById('walkBtn');
 
 const walk = createWalkMode(camera, renderer.domElement, obstacles, () => {
-  // выход по ESC: возвращаем орбитальную камеру
+  // exit on ESC: restore the orbit camera
   camera.position.copy(savedOrbitPos);
   controls.enabled = true;
   controls.update();
@@ -87,7 +87,7 @@ walkBtn.addEventListener('click', () => {
   walk.enter();
 });
 
-// управление камерой
+// camera controls
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(0, 12, 0);
 controls.enableDamping = true;
@@ -96,7 +96,7 @@ controls.minDistance = 20;
 controls.maxDistance = TOTAL * 2.5;
 controls.update();
 
-// постобработка: DoF -> bloom -> лёгкий motion blur -> вывод
+// postprocessing: DoF -> bloom -> light motion blur -> output
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 
@@ -111,7 +111,7 @@ composer.addPass(afterimage);
 
 composer.addPass(new OutputPass());
 
-// motion blur: сила зависит от скорости движения камеры
+// motion blur: strength depends on camera speed
 const prevCamPos = new THREE.Vector3().copy(camera.position);
 const prevCamQuat = new THREE.Quaternion().copy(camera.quaternion);
 let blurAmount = 0;
@@ -134,13 +134,13 @@ addEventListener('resize', () => {
 
 const clock = new THREE.Clock();
 
-// плавный переход цвета: ночь -> закат -> день по высоте солнца
+// smooth color blend: night -> dusk -> day by sun elevation
 const skyColor = new THREE.Color();
-let dayTime = 0.3; // старт с утра
+let dayTime = 0.3; // start in the morning
 let timeMode = 'auto';
 const TIME_PRESETS = { morning: 0.28, day: 0.5, evening: 0.73, night: 0.02 };
 
-// кнопки UI
+// UI buttons
 function bindGroup(id, attr, onPick) {
   const group = document.getElementById(id);
   group.addEventListener('click', (e) => {
@@ -159,20 +159,20 @@ bindGroup('time', 't', (mode) => {
 
 function updateDayNight(dt) {
   if (timeMode === 'auto') dayTime = (dayTime + dt / DAY_LENGTH) % 1;
-  const angle = (dayTime - 0.25) * Math.PI * 2; // 0.25 — полдень
+  const angle = (dayTime - 0.25) * Math.PI * 2; // 0.25 = noon
   const elevation = Math.sin(angle);
 
   sun.position.set(Math.cos(angle) * SUN_RADIUS, elevation * SUN_RADIUS, SUN_RADIUS * 0.3);
   sun.intensity = 1.6 * THREE.MathUtils.clamp(elevation * 3, 0, 1);
   sun.visible = sun.intensity > 0.01;
 
-  const nf = THREE.MathUtils.clamp((0.2 - elevation) / 0.35, 0, 1); // 0 — день, 1 — ночь
+  const nf = THREE.MathUtils.clamp((0.2 - elevation) / 0.35, 0, 1); // 0 = day, 1 = night
   moon.position.set(-sun.position.x, Math.abs(sun.position.y) + SUN_RADIUS * 0.3, -sun.position.z);
   moon.intensity = 0.35 * nf;
   hemi.intensity = THREE.MathUtils.lerp(0.9, 0.12, nf);
   windowMaterial.emissiveIntensity = nf * 0.9;
 
-  // цвет неба и тумана
+  // sky and fog color
   const dusk = THREE.MathUtils.clamp(1 - Math.abs(elevation) / 0.3, 0, 1);
   skyColor.copy(SKY_NIGHT).lerp(SKY_DAY, 1 - nf).lerp(SKY_DUSK, dusk * (1 - nf) * 0.7);
   scene.background = skyColor;

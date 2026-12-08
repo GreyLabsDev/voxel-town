@@ -8,13 +8,13 @@ const RUN_SPEED = 14;
 const PLAYER_R = 0.7;
 const BOUNDS = TOTAL / 2;
 
-// Режим ходьбы: WASD/стрелки + мышь (pointer lock), коллизии с домами
+// Walk mode: WASD/arrows + mouse (pointer lock), house collisions
 export function createWalkMode(camera, domElement, obstacles, onUnlock) {
   const plc = new PointerLockControls(camera, domElement);
   const keys = new Set();
 
   const onKeyDown = (e) => {
-    // запасной выход, если pointer lock недоступен/не активен
+    // fallback exit when pointer lock is unavailable/inactive
     if (e.code === 'Escape' && active && !plc.isLocked) onUnlock();
     keys.add(e.code);
   };
@@ -30,14 +30,14 @@ export function createWalkMode(camera, domElement, obstacles, onUnlock) {
 
   function enter() {
     active = true;
-    // старт на центральном перекрёстке
+    // start at the central intersection
     const cx = -TOTAL / 2 + ROAD / 2 + (GRID / 2) * CELL;
     camera.position.set(cx, EYE_HEIGHT, cx);
     camera.rotation.set(0, 0, 0);
     plc.lock();
   }
 
-  // выталкивание из расширенного AABB дома по оси минимального проникновения
+  // push out of the expanded house AABB along the min-penetration axis
   function collide(pos) {
     for (const o of obstacles) {
       const minX = o.minX - PLAYER_R, maxX = o.maxX + PLAYER_R;
